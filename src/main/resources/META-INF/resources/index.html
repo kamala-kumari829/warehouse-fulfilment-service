@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="WarehouseManagement">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warehouse Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="//ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
+</head>
+<body ng-controller="WarehouseController">
+
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-warehouse"></i> Warehouse Management System</h1>
+            <p>Complete warehouse management system with Products, Stores, Warehouses, and Assignments</p>
+        </header>
+
+        <!-- Status Messages -->
+        <div id="status-message" class="message"></div>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('products')">
+                <i class="fas fa-box"></i> Products
+            </button>
+            <button class="tab-button" onclick="showTab('stores')">
+                <i class="fas fa-store"></i> Stores
+            </button>
+            <button class="tab-button" onclick="showTab('warehouses')">
+                <i class="fas fa-building"></i> Warehouses
+            </button>
+            <button class="tab-button" onclick="showTab('assignments')">
+                <i class="fas fa-link"></i> Assignments
+            </button>
+        </div>
+
+    <!-- Products Tab -->
+    <div id="products-tab" class="tab-content active">
+        <h3><i class="fas fa-box"></i> Product Management</h3>
+        <button onclick="loadProducts()" class="btn btn-primary">
+            <i class="fas fa-sync-alt"></i> Refresh Products
+        </button>
+
+        <h4><i class="fas fa-plus-circle"></i> Add/Edit Product</h4>
+        <form ng-submit="updateProduct()">
+            <div class="row">
+                <div class="col-3">
+                    <input type="text" placeholder="Product Name" ng-model="productForm.name" required/>
+                </div>
+                <div class="col-3">
+                    <input type="text" placeholder="Description" ng-model="productForm.description"/>
+                </div>
+                <div class="col-2">
+                    <input type="number" step="0.01" placeholder="Price ($)" ng-model="productForm.price"/>
+                </div>
+                <div class="col-2">
+                    <input type="number" placeholder="Stock Quantity" ng-model="productForm.stock" required/>
+                </div>
+                <div class="col-2">
+                    <input type="submit" value="{{ productForm.id == -1 ? 'Add Product' : 'Update Product' }}" class="btn btn-success"/>
+                </div>
+            </div>
+        </form>
+
+        <h4><i class="fas fa-list"></i> Product List</h4>
+        <div class="row header">
+            <div class="col-2"><i class="fas fa-tag"></i> Name</div>
+            <div class="col-3"><i class="fas fa-info-circle"></i> Description</div>
+            <div class="col-1"><i class="fas fa-dollar-sign"></i> Price</div>
+            <div class="col-1"><i class="fas fa-cubes"></i> Stock</div>
+            <div class="col-2"><i class="fas fa-cogs"></i> Actions</div>
+        </div>
+        <div class="row" ng-repeat="product in products">
+            <div class="col-2">{{ product.name }}</div>
+            <div class="col-3">{{ product.description || 'No description' }}</div>
+            <div class="col-1">${{ product.price || '0.00' }}</div>
+            <div class="col-1">{{ product.stock }}</div>
+            <div class="col-2">
+                <a ng-click="editProduct(product)" class="btn btn-small btn-primary" title="Edit Product">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a ng-click="deleteProduct(product)" class="btn btn-small btn-danger" title="Delete Product">
+                    <i class="fas fa-trash"></i> Delete
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stores Tab -->
+    <div id="stores-tab" class="tab-content">
+        <h3><i class="fas fa-store"></i> Store Management</h3>
+        <button onclick="loadStores()" class="btn btn-primary">
+            <i class="fas fa-sync-alt"></i> Refresh Stores
+        </button>
+
+        <h4><i class="fas fa-plus-circle"></i> Add/Edit Store</h4>
+        <form ng-submit="updateStore()">
+            <div class="row">
+                <div class="col-4">
+                    <input type="text" placeholder="Store Name" ng-model="storeForm.name" required/>
+                </div>
+                <div class="col-4">
+                    <input type="number" placeholder="Products in Stock" ng-model="storeForm.quantityProductsInStock"/>
+                </div>
+                <div class="col-2">
+                    <input type="submit" value="{{ storeForm.id == -1 ? 'Add Store' : 'Update Store' }}" class="btn btn-success"/>
+                </div>
+            </div>
+        </form>
+
+        <h4><i class="fas fa-list"></i> Store List</h4>
+        <div class="row header">
+            <div class="col-3"><i class="fas fa-tag"></i> Name</div>
+            <div class="col-3"><i class="fas fa-cubes"></i> Products in Stock</div>
+            <div class="col-3"><i class="fas fa-cogs"></i> Actions</div>
+        </div>
+        <div class="row" ng-repeat="store in stores">
+            <div class="col-3">{{ store.name }}</div>
+            <div class="col-3">{{ store.quantityProductsInStock || 0 }}</div>
+            <div class="col-3">
+                <a ng-click="editStore(store)" class="btn btn-small btn-primary" title="Edit Store">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a ng-click="deleteStore(store)" class="btn btn-small btn-danger" title="Delete Store">
+                    <i class="fas fa-trash"></i> Delete
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Warehouses Tab -->
+    <div id="warehouses-tab" class="tab-content">
+        <h3><i class="fas fa-building"></i> Warehouse Management</h3>
+        <button onclick="loadWarehouses()" class="btn btn-primary">
+            <i class="fas fa-sync-alt"></i> Refresh Warehouses
+        </button>
+
+        <h4><i class="fas fa-plus-circle"></i> Create New Warehouse</h4>
+        <form ng-submit="createWarehouse()">
+            <div class="row">
+                <div class="col-2">
+                    <input type="text" placeholder="Business Unit Code" ng-model="warehouseForm.businessUnitCode" required/>
+                </div>
+                <div class="col-2">
+                    <select ng-model="warehouseForm.location" required class="form-select">
+                        <option value="">Select Location</option>
+                        <option value="ZWOLLE-001">ZWOLLE-001</option>
+                        <option value="ZWOLLE-002">ZWOLLE-002</option>
+                        <option value="AMSTERDAM-001">AMSTERDAM-001</option>
+                        <option value="AMSTERDAM-002">AMSTERDAM-002</option>
+                        <option value="TILBURG-001">TILBURG-001</option>
+                        <option value="HELMOND-001">HELMOND-001</option>
+                        <option value="EINDHOVEN-001">EINDHOVEN-001</option>
+                        <option value="VETSBY-001">VETSBY-001</option>
+                    </select>
+                </div>
+                <div class="col-2">
+                    <input type="number" placeholder="Capacity" ng-model="warehouseForm.capacity" required/>
+                </div>
+                <div class="col-2">
+                    <input type="number" placeholder="Current Stock" ng-model="warehouseForm.stock" required/>
+                </div>
+                <div class="col-2">
+                    <input type="submit" value="Create Warehouse" class="btn btn-success"/>
+                </div>
+            </div>
+        </form>
+
+        <h4><i class="fas fa-list"></i> Warehouse List</h4>
+        <div class="row header">
+            <div class="col-2"><i class="fas fa-hashtag"></i> BU Code</div>
+            <div class="col-2"><i class="fas fa-map-marker-alt"></i> Location</div>
+            <div class="col-1"><i class="fas fa-expand-arrows-alt"></i> Capacity</div>
+            <div class="col-1"><i class="fas fa-cubes"></i> Stock</div>
+            <div class="col-2"><i class="fas fa-calendar"></i> Created</div>
+            <div class="col-2"><i class="fas fa-info-circle"></i> Status</div>
+            <div class="col-2"><i class="fas fa-cogs"></i> Actions</div>
+        </div>
+        <div class="row" ng-repeat="warehouse in warehouses">
+            <div class="col-2"><strong>{{ warehouse.businessUnitCode }}</strong></div>
+            <div class="col-2">{{ warehouse.location }}</div>
+            <div class="col-1">{{ warehouse.capacity }}</div>
+            <div class="col-1">{{ warehouse.stock }}</div>
+            <div class="col-2">{{ warehouse.createdAt | date:'short' }}</div>
+            <div class="col-2">
+                <span ng-if="!warehouse.archivedAt" class="status-active">
+                    <i class="fas fa-check-circle"></i> Active
+                </span>
+                <span ng-if="warehouse.archivedAt" class="status-archived">
+                    <i class="fas fa-archive"></i> Archived
+                </span>
+            </div>
+            <div class="col-2">
+                <a ng-click="archiveWarehouse(warehouse)" ng-if="!warehouse.archivedAt" class="btn btn-small btn-warning" title="Archive Warehouse">
+                    <i class="fas fa-archive"></i> Archive
+                </a>
+                <a ng-click="showReplaceForm(warehouse)" ng-if="!warehouse.archivedAt" class="btn btn-small btn-primary" title="Replace Warehouse">
+                    <i class="fas fa-exchange-alt"></i> Replace
+                </a>
+            </div>
+        </div>
+
+        <!-- Replace Warehouse Form -->
+        <div id="replace-form" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="hideReplaceForm()">&times;</span>
+                <h4><i class="fas fa-exchange-alt"></i> Replace Warehouse: {{ replaceForm.originalBuCode }}</h4>
+                <form ng-submit="replaceWarehouse()">
+                    <div class="row">
+                        <div class="col-2">
+                            <input type="text" placeholder="New BU Code" ng-model="replaceForm.businessUnitCode" required/>
+                        </div>
+                        <div class="col-2">
+                            <select ng-model="replaceForm.location" required class="form-select">
+                                <option value="">Select Location</option>
+                                <option value="ZWOLLE-001">ZWOLLE-001</option>
+                                <option value="ZWOLLE-002">ZWOLLE-002</option>
+                                <option value="AMSTERDAM-001">AMSTERDAM-001</option>
+                                <option value="AMSTERDAM-002">AMSTERDAM-002</option>
+                                <option value="TILBURG-001">TILBURG-001</option>
+                                <option value="HELMOND-001">HELMOND-001</option>
+                                <option value="EINDHOVEN-001">EINDHOVEN-001</option>
+                                <option value="VETSBY-001">VETSBY-001</option>
+                            </select>
+                        </div>
+                        <div class="col-2">
+                            <input type="number" placeholder="Capacity" ng-model="replaceForm.capacity" required/>
+                        </div>
+                        <div class="col-2">
+                            <input type="number" placeholder="Stock" ng-model="replaceForm.stock" required/>
+                        </div>
+                        <div class="col-2">
+                            <input type="submit" value="Replace Warehouse" class="btn btn-success"/>
+                        </div>
+                        <div class="col-2">
+                            <button type="button" onclick="hideReplaceForm()" class="btn">Cancel</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assignments Tab -->
+    <div id="assignments-tab" class="tab-content">
+        <h3><i class="fas fa-link"></i> Warehouse-Product-Store Assignments</h3>
+
+        <h4><i class="fas fa-plus-circle"></i> Create New Assignment</h4>
+        <form ng-submit="createAssignment()">
+            <div class="row">
+                <div class="col-3">
+                    <select ng-model="assignmentForm.warehouseBuCode" required class="form-select">
+                        <option value="">Select Warehouse</option>
+                        <option ng-repeat="wh in warehouses" value="{{wh.businessUnitCode}}">{{wh.businessUnitCode}} ({{wh.location}})</option>
+                    </select>
+                </div>
+                <div class="col-3">
+                    <select ng-model="assignmentForm.productId" required class="form-select">
+                        <option value="">Select Product</option>
+                        <option ng-repeat="prod in products" value="{{prod.id}}">{{prod.name}} (Stock: {{prod.stock}})</option>
+                    </select>
+                </div>
+                <div class="col-3">
+                    <select ng-model="assignmentForm.storeId" required class="form-select">
+                        <option value="">Select Store</option>
+                        <option ng-repeat="store in stores" value="{{store.id}}">{{store.name}}</option>
+                    </select>
+                </div>
+                <div class="col-3">
+                    <input type="submit" value="Create Assignment" class="btn btn-success"/>
+                </div>
+            </div>
+        </form>
+
+        <h4 style="margin-top: 30px;"><i class="fas fa-list"></i> Existing Assignments</h4>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Warehouse</th>
+                    <th>Product</th>
+                    <th>Store</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="assignment in assignments">
+                    <td>{{assignment.id}}</td>
+                    <td>{{assignment.warehouse.businessUnitCode}} ({{assignment.warehouse.location}})</td>
+                    <td>{{assignment.product.name}}</td>
+                    <td>{{assignment.store.name}}</td>
+                </tr>
+                <tr ng-if="assignments.length === 0">
+                    <td colspan="4" style="text-align: center; color: #999;">No assignments created yet</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="assignment-info">
+            <p><i class="fas fa-info-circle"></i> Assignments link warehouses to products and stores, enabling inventory tracking across your supply chain.</p>
+        </div>
+    </div>
+
+    <!-- Status Messages -->
+    <div id="status-message" class="message" style="display: none;"></div>
+</div>
+
+<script>
+var app = angular.module("WarehouseManagement", []);
+
+app.controller("WarehouseController", function ($scope, $http) {
+    
+    // Initialize assignments array
+    $scope.assignments = [];
+
+    // Initialize data
+    $scope.products = [];
+    $scope.stores = [];
+    $scope.warehouses = [];
+
+    // Forms
+    $scope.productForm = { id: -1, name: "", description: "", price: 0, stock: 0 };
+    $scope.storeForm = { id: -1, name: "", quantityProductsInStock: 0 };
+    $scope.warehouseForm = { businessUnitCode: "", location: "", capacity: 0, stock: 0 };
+    $scope.replaceForm = { originalBuCode: "", businessUnitCode: "", location: "", capacity: 0, stock: 0 };
+    $scope.assignmentForm = { warehouseBuCode: "", productId: "", storeId: "" };
+
+    // Load initial data
+    loadProducts();
+    loadStores();
+    loadWarehouses();
+    loadAssignments();
+
+    // Product functions
+    $scope.updateProduct = function () {
+        var method = $scope.productForm.id == -1 ? "POST" : "PUT";
+        var url = $scope.productForm.id == -1 ? '/product' : '/product/' + $scope.productForm.id;
+
+        $http({
+            method: method,
+            url: url,
+            data: $scope.productForm,
+            headers: { 'Content-Type': 'application/json' }
+        }).then(function success() {
+            loadProducts();
+            $scope.productForm = { id: -1, name: "", description: "", price: 0, stock: 0 };
+            showMessage("Product saved successfully!");
+        }, function error(response) {
+            showMessage("Error: " + (response.data.error || response.statusText), true);
+        });
+    };
+
+    $scope.editProduct = function (product) {
+        $scope.productForm = angular.copy(product);
+    };
+
+    $scope.deleteProduct = function (product) {
+        if (confirm("Delete product " + product.name + "?")) {
+            $http.delete('/product/' + product.id).then(function success() {
+                loadProducts();
+                showMessage("Product deleted successfully!");
+            }, function error(response) {
+                showMessage("Error: " + (response.data.error || response.statusText), true);
+            });
+        }
+    };
+
+    // Store functions
+    $scope.updateStore = function () {
+        var method = $scope.storeForm.id == -1 ? "POST" : "PUT";
+        var url = $scope.storeForm.id == -1 ? '/store' : '/store/' + $scope.storeForm.id;
+
+        $http({
+            method: method,
+            url: url,
+            data: $scope.storeForm,
+            headers: { 'Content-Type': 'application/json' }
+        }).then(function success() {
+            loadStores();
+            $scope.storeForm = { id: -1, name: "", quantityProductsInStock: 0 };
+            showMessage("Store saved successfully!");
+        }, function error(response) {
+            showMessage("Error: " + (response.data.error || response.statusText), true);
+        });
+    };
+
+    $scope.editStore = function (store) {
+        $scope.storeForm = angular.copy(store);
+    };
+
+    $scope.deleteStore = function (store) {
+        if (confirm("Delete store " + store.name + "?")) {
+            $http.delete('/store/' + store.id).then(function success() {
+                loadStores();
+                showMessage("Store deleted successfully!");
+            }, function error(response) {
+                showMessage("Error: " + (response.data.error || response.statusText), true);
+            });
+        }
+    };
+
+    // Warehouse functions
+    $scope.createWarehouse = function () {
+        $http.post('/warehouses', $scope.warehouseForm).then(function success() {
+            loadWarehouses();
+            $scope.warehouseForm = { businessUnitCode: "", location: "", capacity: 0, stock: 0 };
+            showMessage("Warehouse created successfully!");
+        }, function error(response) {
+            showMessage("Error: " + (response.data.error || response.statusText), true);
+        });
+    };
+
+    $scope.archiveWarehouse = function (warehouse) {
+        if (confirm("Archive warehouse " + warehouse.businessUnitCode + "?")) {
+            $http.put('/warehouses/archive/' + warehouse.businessUnitCode).then(function success() {
+                loadWarehouses();
+                showMessage("Warehouse archived successfully!");
+            }, function error(response) {
+                showMessage("Error: " + (response.data.error || response.statusText), true);
+            });
+        }
+    };
+
+    $scope.showReplaceForm = function (warehouse) {
+        $scope.replaceForm.originalBuCode = warehouse.businessUnitCode;
+        $scope.replaceForm.businessUnitCode = "";
+        $scope.replaceForm.location = warehouse.location;
+        $scope.replaceForm.capacity = warehouse.capacity;
+        $scope.replaceForm.stock = warehouse.stock;
+        document.getElementById('replace-form').style.display = 'flex';
+    };
+
+    $scope.replaceWarehouse = function () {
+        $http.put('/warehouses/replace/' + $scope.replaceForm.originalBuCode, $scope.replaceForm).then(function success() {
+            loadWarehouses();
+            document.getElementById('replace-form').style.display = 'none';
+            showMessage("Warehouse replaced successfully!");
+        }, function error(response) {
+            showMessage("Error: " + (response.data.error || response.statusText), true);
+        });
+    };
+
+    // Assignment functions
+    $scope.createAssignment = function () {
+        console.log("Form data:", $scope.assignmentForm);
+        
+        var assignmentData = {
+            warehouseBuCode: $scope.assignmentForm.warehouseBuCode,
+            productId: parseInt($scope.assignmentForm.productId),
+            storeId: parseInt($scope.assignmentForm.storeId)
+        };
+        
+        console.log("Sending assignment data:", assignmentData);
+
+        $http({
+            method: 'POST',
+            url: '/warehouse-assignment',
+            data: assignmentData,
+            headers: {'Content-Type': 'application/json'},
+            transformResponse: function(data, headers) {
+                // Handle empty response or plain text
+                if (!data || data.trim() === '') {
+                    return null;
+                }
+                try {
+                    return angular.fromJson(data);
+                } catch (e) {
+                    return data;
+                }
+            }
+        }).then(function success(response) {
+            console.log("Assignment created successfully!", response);
+            $scope.assignmentForm = { warehouseBuCode: "", productId: "", storeId: "" };
+            showMessage("Assignment created successfully!");
+            loadAssignments(); // Reload the assignment list
+        }, function error(response) {
+            console.log("Assignment error:", response);
+            var errorMsg = "Failed to create assignment";
+            
+            // Handle plain text error messages from server
+            if (typeof response.data === 'string' && response.data) {
+                errorMsg = response.data;
+            } else if (response.data && response.data.error) {
+                errorMsg = response.data.error;
+            } else if (response.statusText) {
+                errorMsg = response.statusText;
+            }
+            
+            showMessage("Error: " + errorMsg, true);
+        });
+    };
+
+    // Utility functions
+    function loadProducts() {
+        $http.get('/product').then(function success(response) {
+            $scope.products = response.data;
+        }, function error(response) {
+            console.log("Error loading products:", response);
+        });
+    }
+
+    function loadStores() {
+        $http.get('/store').then(function success(response) {
+            $scope.stores = response.data;
+        }, function error(response) {
+            console.log("Error loading stores:", response);
+        });
+    }
+
+    function loadWarehouses() {
+        $http.get('/warehouses').then(function success(response) {
+            $scope.warehouses = response.data;
+        }, function error(response) {
+            console.log("Error loading warehouses:", response);
+        });
+    }
+
+    function loadAssignments() {
+        $http.get('/warehouse-assignment').then(function success(response) {
+            $scope.assignments = response.data;
+            console.log("Loaded assignments:", $scope.assignments);
+        }, function error(response) {
+            console.log("Error loading assignments:", response);
+        });
+    }
+
+    function showMessage(message, isError = false) {
+        var element = document.getElementById('status-message');
+        element.textContent = message;
+        element.className = isError ? 'message error' : 'message success';
+        element.style.display = 'block';
+        setTimeout(function() {
+            element.style.display = 'none';
+        }, 5000);
+    }
+
+    // Global functions for buttons
+    window.loadProducts = loadProducts;
+    window.loadStores = loadStores;
+    window.loadWarehouses = loadWarehouses;
+    window.hideReplaceForm = function() {
+        document.getElementById('replace-form').style.display = 'none';
+    };
+});
+
+// Tab switching functions
+function showTab(tabName) {
+    // Hide all tabs
+    var tabs = document.querySelectorAll('.tab-content');
+    tabs.forEach(function(tab) {
+        tab.classList.remove('active');
+    });
+
+    // Remove active class from all buttons
+    var buttons = document.querySelectorAll('.tab-button');
+    buttons.forEach(function(button) {
+        button.classList.remove('active');
+    });
+
+    // Show selected tab
+    document.getElementById(tabName + '-tab').classList.add('active');
+
+    // Add active class to clicked button
+    event.target.classList.add('active');
+}
+</script>
+
+<style>
+.tabs {
+    margin: 20px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.tab-button {
+    background: #f1f1f1;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 5px 5px 0 0;
+    margin-right: 5px;
+}
+
+.tab-button.active {
+    background: #007bff;
+    color: white;
+}
+
+.tab-content {
+    display: none;
+    padding: 20px 0;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    margin: 2px;
+}
+
+.btn-primary { background: #007bff; color: white; }
+.btn-success { background: #28a745; color: white; }
+.btn-danger { background: #dc3545; color: white; }
+.btn-warning { background: #ffc107; color: black; }
+.btn-secondary { background: #6c757d; color: white; }
+.btn-small { padding: 4px 8px; font-size: 12px; }
+
+.message {
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 4px;
+}
+
+.message.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.message.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.row.header {
+    font-weight: bold;
+    background: #f8f9fa;
+    padding: 10px 0;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.row {
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.row:last-child {
+    border-bottom: none;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.data-table thead th {
+    background: #007bff;
+    color: white;
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+}
+
+.data-table tbody td {
+    padding: 12px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.data-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.assignment-info {
+    background: #e7f3ff;
+    border-left: 4px solid #007bff;
+    padding: 12px 16px;
+    margin: 20px 0;
+    border-radius: 4px;
+}
+
+.assignment-info p {
+    margin: 0;
+    color: #004085;
+}
+</style>
+
+</body>
+</html>
