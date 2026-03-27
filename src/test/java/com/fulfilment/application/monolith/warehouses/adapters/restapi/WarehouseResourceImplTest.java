@@ -1,6 +1,8 @@
 package com.fulfilment.application.monolith.warehouses.adapters.restapi;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fulfilment.application.monolith.warehouses.adapters.database.WarehouseRepository;
+import com.fulfilment.application.monolith.warehouses.domain.exceptions.WarehouseException;
 import com.fulfilment.application.monolith.warehouses.domain.models.Warehouse;
 import com.fulfilment.application.monolith.warehouses.domain.usecases.ArchiveWarehouseUseCase;
 import com.fulfilment.application.monolith.warehouses.domain.usecases.CreateWarehouseUseCase;
@@ -60,9 +62,49 @@ class WarehouseResourceImplTest {
     @Test
     void archive_callsUseCase() {
         Warehouse warehouse = new Warehouse();
-        when(warehouseRepository.findByBusinessUnitCode("BU001")).thenReturn(warehouse);
-        Response response = resource.archive("BU001");
+        when(warehouseRepository.findWarehouseById(1L)).thenReturn(warehouse);
+        Response response = resource.archive(1L);
         verify(archiveWarehouseUseCase, times(1)).archive(warehouse);
         assertEquals(204, response.getStatus());
+    }
+
+    @Test
+    void archive_returnsNotFoundWhenMissing() {
+        when(warehouseRepository.findWarehouseById(99L)).thenReturn(null);
+        Response response = resource.archive(99L);
+        assertEquals(404, response.getStatus());
+    }
+
+    @Test
+    void getById_returnsWarehouse() {
+        Warehouse warehouse = new Warehouse();
+        when(warehouseRepository.findWarehouseById(1L)).thenReturn(warehouse);
+        Response response = resource.getById(1L);
+        assertEquals(200, response.getStatus());
+    }
+
+    @Test
+    void getById_returnsNotFoundWhenMissing() {
+        when(warehouseRepository.findWarehouseById(99L)).thenReturn(null);
+        Response response = resource.getById(99L);
+        assertEquals(404, response.getStatus());
+    }
+
+    @Test
+    void exceptionMapper_warehouseException_returns400() {
+        WarehouseResourceImpl.WarehouseExceptionMapper mapper = new WarehouseResourceImpl.WarehouseExceptionMapper();
+        mapper.objectMapper = new ObjectMapper();
+
+        Response response = mapper.toResponse(new WarehouseException("Business unit code already exists"));
+        assertEquals(400, response.getStatus());
+    }
+
+    @Test
+    void exceptionMapper_runtimeException_returns500() {
+        WarehouseResourceImpl.WarehouseExceptionMapper mapper = new WarehouseResourceImpl.WarehouseExceptionMapper();
+        mapper.objectMapper = new ObjectMapper();
+
+        Response response = mapper.toResponse(new RuntimeException("Unexpected error"));
+        assertEquals(500, response.getStatus());
     }
 }

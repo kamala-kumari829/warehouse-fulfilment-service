@@ -336,11 +336,13 @@ app.controller("WarehouseController", function ($scope, $http) {
     $scope.updateProduct = function () {
         var method = $scope.productForm.id == -1 ? "POST" : "PUT";
         var url = $scope.productForm.id == -1 ? '/product' : '/product/' + $scope.productForm.id;
+        var data = angular.copy($scope.productForm);
+        if (method === "POST") delete data.id;
 
         $http({
             method: method,
             url: url,
-            data: $scope.productForm,
+            data: data,
             headers: { 'Content-Type': 'application/json' }
         }).then(function success() {
             loadProducts();
@@ -370,11 +372,13 @@ app.controller("WarehouseController", function ($scope, $http) {
     $scope.updateStore = function () {
         var method = $scope.storeForm.id == -1 ? "POST" : "PUT";
         var url = $scope.storeForm.id == -1 ? '/store' : '/store/' + $scope.storeForm.id;
+        var data = angular.copy($scope.storeForm);
+        if (method === "POST") delete data.id;
 
         $http({
             method: method,
             url: url,
-            data: $scope.storeForm,
+            data: data,
             headers: { 'Content-Type': 'application/json' }
         }).then(function success() {
             loadStores();
@@ -402,7 +406,7 @@ app.controller("WarehouseController", function ($scope, $http) {
 
     // Warehouse functions
     $scope.createWarehouse = function () {
-        $http.post('/warehouses', $scope.warehouseForm).then(function success() {
+        $http.post('/warehouse', $scope.warehouseForm).then(function success() {
             loadWarehouses();
             $scope.warehouseForm = { businessUnitCode: "", location: "", capacity: 0, stock: 0 };
             showMessage("Warehouse created successfully!");
@@ -413,7 +417,7 @@ app.controller("WarehouseController", function ($scope, $http) {
 
     $scope.archiveWarehouse = function (warehouse) {
         if (confirm("Archive warehouse " + warehouse.businessUnitCode + "?")) {
-            $http.put('/warehouses/archive/' + warehouse.businessUnitCode).then(function success() {
+            $http.delete('/warehouse/' + warehouse.id).then(function success() {
                 loadWarehouses();
                 showMessage("Warehouse archived successfully!");
             }, function error(response) {
@@ -432,7 +436,7 @@ app.controller("WarehouseController", function ($scope, $http) {
     };
 
     $scope.replaceWarehouse = function () {
-        $http.put('/warehouses/replace/' + $scope.replaceForm.originalBuCode, $scope.replaceForm).then(function success() {
+        $http.post('/warehouse/' + $scope.replaceForm.originalBuCode + '/replacement', $scope.replaceForm).then(function success() {
             loadWarehouses();
             document.getElementById('replace-form').style.display = 'none';
             showMessage("Warehouse replaced successfully!");
@@ -509,7 +513,7 @@ app.controller("WarehouseController", function ($scope, $http) {
     }
 
     function loadWarehouses() {
-        $http.get('/warehouses').then(function success(response) {
+        $http.get('/warehouse').then(function success(response) {
             $scope.warehouses = response.data;
         }, function error(response) {
             console.log("Error loading warehouses:", response);

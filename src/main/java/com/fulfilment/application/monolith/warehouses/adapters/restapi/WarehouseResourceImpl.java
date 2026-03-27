@@ -20,7 +20,7 @@ import org.jboss.logging.Logger;
 import java.util.List;
 
 @RequestScoped
-@Path("/warehouses")
+@Path("/warehouse")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class WarehouseResourceImpl {
@@ -35,6 +35,16 @@ public class WarehouseResourceImpl {
     return warehouseRepository.getAll();
   }
 
+  @GET
+  @Path("/{id}")
+  public Response getById(@PathParam("id") Long id) {
+    Warehouse warehouse = warehouseRepository.findWarehouseById(id);
+    if (warehouse == null) {
+      return Response.status(Response.Status.NOT_FOUND).build();
+    }
+    return Response.ok(warehouse).build();
+  }
+
   @POST
   @Transactional
   public Response create(Warehouse warehouse) {
@@ -42,20 +52,23 @@ public class WarehouseResourceImpl {
     return Response.status(Response.Status.CREATED).entity(warehouse).build();
   }
 
-  @PUT
-  @Path("/replace/{buCode}")
-  public Response replace(@PathParam("buCode") String buCode, Warehouse warehouse) {
-    replaceWarehouseUseCase.replace(buCode, warehouse);
+  @POST
+  @Transactional
+  @Path("/{businessUnitCode}/replacement")
+  public Response replace(@PathParam("businessUnitCode") String businessUnitCode, Warehouse warehouse) {
+    replaceWarehouseUseCase.replace(businessUnitCode, warehouse);
     return Response.ok(warehouse).build();
   }
 
-  @PUT
-  @Path("/archive/{buCode}")
-  public Response archive(@PathParam("buCode") String buCode) {
-    Warehouse warehouse = warehouseRepository.findByBusinessUnitCode(buCode);
-    if (warehouse != null) {
-      archiveWarehouseUseCase.archive(warehouse);
+  @DELETE
+  @Transactional
+  @Path("/{id}")
+  public Response archive(@PathParam("id") Long id) {
+    Warehouse warehouse = warehouseRepository.findWarehouseById(id);
+    if (warehouse == null) {
+      return Response.status(Response.Status.NOT_FOUND).build();
     }
+    archiveWarehouseUseCase.archive(warehouse);
     return Response.noContent().build();
   }
 

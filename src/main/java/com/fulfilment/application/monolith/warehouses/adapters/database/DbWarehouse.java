@@ -30,6 +30,7 @@ public class DbWarehouse {
 
   public Warehouse toWarehouse() {
     Warehouse w = new Warehouse();
+    w.id = this.id;
     w.businessUnitCode = this.businessUnitCode;
     w.location = this.location;
     w.capacity = this.capacity;

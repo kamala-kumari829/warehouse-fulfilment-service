@@ -56,6 +56,9 @@ public class StoreResource {
     if (store.id != null) {
       throw new WebApplicationException("Id was invalidly set on request.", 422);
     }
+    if (store.quantityProductsInStock != null && store.quantityProductsInStock < 0) {
+      throw new WebApplicationException("Quantity of products in stock cannot be negative.", 422);
+    }
 
     storeRepository.persist(store);
 
@@ -70,6 +73,9 @@ public class StoreResource {
   public Store update(Long id, Store updatedStore) {
     if (updatedStore.name == null) {
       throw new WebApplicationException("Store Name was not set on request.", 422);
+    }
+    if (updatedStore.quantityProductsInStock != null && updatedStore.quantityProductsInStock < 0) {
+      throw new WebApplicationException("Quantity of products in stock cannot be negative.", 422);
     }
 
     Store entity = storeRepository.getById(id);
@@ -99,6 +105,9 @@ public class StoreResource {
     }
 
     if (updatedStore.quantityProductsInStock != null) {
+      if (updatedStore.quantityProductsInStock < 0) {
+        throw new WebApplicationException("Quantity of products in stock cannot be negative.", 422);
+      }
       entity.quantityProductsInStock = updatedStore.quantityProductsInStock;
     }
 

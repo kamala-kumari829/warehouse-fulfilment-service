@@ -52,6 +52,12 @@ public class ProductResource {
     if (product.id != null) {
       throw new WebApplicationException("Id was invalidly set on request.", 422);
     }
+    if (product.price != null && product.price.compareTo(java.math.BigDecimal.ZERO) < 0) {
+      throw new WebApplicationException("Price cannot be negative.", 422);
+    }
+    if (product.stock != null && product.stock < 0) {
+      throw new WebApplicationException("Stock cannot be negative.", 422);
+    }
 
     productStore.persist(product);
     return Response.ok(product).status(201).build();
@@ -63,6 +69,12 @@ public class ProductResource {
   public Product update(Long id, Product product) {
     if (product.name == null) {
       throw new WebApplicationException("Product Name was not set on request.", 422);
+    }
+    if (product.price != null && product.price.compareTo(java.math.BigDecimal.ZERO) < 0) {
+      throw new WebApplicationException("Price cannot be negative.", 422);
+    }
+    if (product.stock != null && product.stock < 0) {
+      throw new WebApplicationException("Stock cannot be negative.", 422);
     }
 
     Product entity = productStore.getById(id);

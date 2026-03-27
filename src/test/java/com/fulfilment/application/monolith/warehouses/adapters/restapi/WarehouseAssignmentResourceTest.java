@@ -16,7 +16,7 @@ public class WarehouseAssignmentResourceTest {
         given()
                 .contentType(ContentType.JSON)
                 .body("{\"businessUnitCode\": \"TEST.WAR.001\", \"location\": \"ZWOLLE-002\", \"capacity\": 30, \"stock\": 10}")
-                .when().post("/warehouses")
+                .when().post("/warehouse")
                 .then()
                 .statusCode(201);
 
@@ -79,7 +79,7 @@ public class WarehouseAssignmentResourceTest {
         given()
                 .contentType(ContentType.JSON)
                 .body("{\"businessUnitCode\": \"TEST.INV.PROD\", \"location\": \"HELMOND-001\", \"capacity\": 30, \"stock\": 10}")
-                .when().post("/warehouses")
+                .when().post("/warehouse")
                 .then()
                 .statusCode(201);
 
@@ -105,7 +105,7 @@ public class WarehouseAssignmentResourceTest {
         given()
                 .contentType(ContentType.JSON)
                 .body("{\"businessUnitCode\": \"TEST.INV.STORE\", \"location\": \"AMSTERDAM-002\", \"capacity\": 30, \"stock\": 10}")
-                .when().post("/warehouses")
+                .when().post("/warehouse")
                 .then()
                 .statusCode(201);
 
@@ -131,7 +131,7 @@ public class WarehouseAssignmentResourceTest {
         given()
                 .contentType(ContentType.JSON)
                 .body("{\"businessUnitCode\": \"TEST.DUP.001\", \"location\": \"VETSBY-001\", \"capacity\": 30, \"stock\": 10}")
-                .when().post("/warehouses")
+                .when().post("/warehouse")
                 .then()
                 .statusCode(201);
 
@@ -175,21 +175,21 @@ public class WarehouseAssignmentResourceTest {
         given()
                 .contentType(ContentType.JSON)
                 .body("{\"businessUnitCode\": \"TEST.MAX2.W1\", \"location\": \"EINDHOVEN-001\", \"capacity\": 30, \"stock\": 10}")
-                .when().post("/warehouses")
+                .when().post("/warehouse")
                 .then()
                 .statusCode(201);
 
         given()
                 .contentType(ContentType.JSON)
                 .body("{\"businessUnitCode\": \"TEST.MAX2.W2\", \"location\": \"AMSTERDAM-002\", \"capacity\": 30, \"stock\": 10}")
-                .when().post("/warehouses")
+                .when().post("/warehouse")
                 .then()
                 .statusCode(201);
 
         given()
                 .contentType(ContentType.JSON)
                 .body("{\"businessUnitCode\": \"TEST.MAX2.W3\", \"location\": \"AMSTERDAM-001\", \"capacity\": 30, \"stock\": 10}")
-                .when().post("/warehouses")
+                .when().post("/warehouse")
                 .then()
                 .statusCode(201);
 
@@ -242,5 +242,48 @@ public class WarehouseAssignmentResourceTest {
                 .get("/warehouse-assignment")
                 .then()
                 .statusCode(200);
+    }
+
+    @Test
+    public void testAssignmentWithArchivedWarehouse() {
+        // Create a warehouse — AMSTERDAM-001 allows max 5 warehouses, plenty of room
+        Integer warehouseId = given()
+                .contentType(ContentType.JSON)
+                .body("{\"businessUnitCode\": \"TEST.ARCH.001\", \"location\": \"AMSTERDAM-001\", \"capacity\": 10, \"stock\": 5}")
+                .when().post("/warehouse")
+                .then()
+                .statusCode(201)
+                .extract().path("id");
+
+        // Archive it
+        given()
+                .when().delete("/warehouse/" + warehouseId)
+                .then()
+                .statusCode(204);
+
+        Integer productId = given()
+                .contentType(ContentType.JSON)
+                .body("{\"name\": \"Product_Archived_WH\", \"stock\": 30}")
+                .when().post("/product")
+                .then()
+                .statusCode(201)
+                .extract().path("id");
+
+        Integer storeId = given()
+                .contentType(ContentType.JSON)
+                .body("{\"name\": \"Store_Archived_WH\", \"quantityProductsInStock\": 5}")
+                .when().post("/store")
+                .then()
+                .statusCode(201)
+                .extract().path("id");
+
+        // Assignment to archived warehouse should be rejected
+        given()
+                .contentType(ContentType.JSON)
+                .body("{\"warehouseBuCode\": \"TEST.ARCH.001\", \"productId\": " + productId + ", \"storeId\": " + storeId + "}")
+                .when().post("/warehouse-assignment")
+                .then()
+                .statusCode(400)
+                .body(containsString("Warehouse is archived"));
     }
 }

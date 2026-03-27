@@ -222,4 +222,73 @@ class WarehouseRepositoryTest {
         assertNotNull(entity.archivedAt);
         verify(repository).find("businessUnitCode", "WH001");
     }
+
+    @Test
+    void testFindDbWarehouseByBusinessUnitCodeExists() {
+        // Given
+        DbWarehouse entity = new DbWarehouse();
+        entity.businessUnitCode = "WH001";
+        entity.location = "Amsterdam";
+        entity.capacity = 500;
+
+        when(query.firstResult()).thenReturn(entity);
+        doReturn(query).when(repository).find(eq("businessUnitCode"), eq("WH001"));
+
+        // When
+        DbWarehouse found = repository.findDbWarehouseByBusinessUnitCode("WH001");
+
+        // Then
+        assertNotNull(found);
+        assertEquals("WH001", found.businessUnitCode);
+        verify(repository).find("businessUnitCode", "WH001");
+    }
+
+    @Test
+    void testFindDbWarehouseByBusinessUnitCodeNotExists() {
+        // Given
+        when(query.firstResult()).thenReturn(null);
+        doReturn(query).when(repository).find(eq("businessUnitCode"), eq("WH999"));
+
+        // When
+        DbWarehouse found = repository.findDbWarehouseByBusinessUnitCode("WH999");
+
+        // Then
+        assertNull(found);
+    }
+
+    @Test
+    void testFindWarehouseByIdExists() {
+        // Given
+        DbWarehouse entity = new DbWarehouse();
+        entity.id = 42L;
+        entity.businessUnitCode = "WH042";
+        entity.location = "Rotterdam";
+        entity.capacity = 800;
+        entity.stock = 200;
+
+        when(query.firstResult()).thenReturn(entity);
+        doReturn(query).when(repository).find(eq("id"), eq(42L));
+
+        // When
+        Warehouse found = repository.findWarehouseById(42L);
+
+        // Then
+        assertNotNull(found);
+        assertEquals("WH042", found.businessUnitCode);
+        assertEquals(42L, found.id);
+        verify(repository).find("id", 42L);
+    }
+
+    @Test
+    void testFindWarehouseByIdNotExists() {
+        // Given
+        when(query.firstResult()).thenReturn(null);
+        doReturn(query).when(repository).find(eq("id"), eq(99L));
+
+        // When
+        Warehouse found = repository.findWarehouseById(99L);
+
+        // Then
+        assertNull(found);
+    }
 }

@@ -145,4 +145,42 @@ class ReplaceWarehouseUseCaseTest {
 
         assertEquals("Invalid location", ex.getMessage());
     }
+
+    @Test
+    void replace_negativeCapacity_throwsException() {
+        Warehouse oldWarehouse = new Warehouse();
+        oldWarehouse.businessUnitCode = "BU001";
+        oldWarehouse.stock = 20;
+
+        Warehouse newWarehouse = new Warehouse();
+        newWarehouse.capacity = -1;
+        newWarehouse.stock = 20;
+        newWarehouse.location = "LOC001";
+
+        when(warehouseStore.findByBusinessUnitCode("BU001")).thenReturn(oldWarehouse);
+
+        WarehouseException ex = assertThrows(WarehouseException.class,
+                () -> useCase.replace("BU001", newWarehouse));
+
+        assertEquals("Warehouse capacity cannot be negative", ex.getMessage());
+    }
+
+    @Test
+    void replace_negativeStock_throwsException() {
+        Warehouse oldWarehouse = new Warehouse();
+        oldWarehouse.businessUnitCode = "BU001";
+        oldWarehouse.stock = 20;
+
+        Warehouse newWarehouse = new Warehouse();
+        newWarehouse.capacity = 50;
+        newWarehouse.stock = -5;
+        newWarehouse.location = "LOC001";
+
+        when(warehouseStore.findByBusinessUnitCode("BU001")).thenReturn(oldWarehouse);
+
+        WarehouseException ex = assertThrows(WarehouseException.class,
+                () -> useCase.replace("BU001", newWarehouse));
+
+        assertEquals("Warehouse stock cannot be negative", ex.getMessage());
+    }
 }

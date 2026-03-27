@@ -16,7 +16,9 @@ public class WarehouseRepository implements WarehouseStore, PanacheRepository<Db
 
   @Override
   public void create(Warehouse warehouse) {
-    persist(new DbWarehouse(warehouse));
+    DbWarehouse dbWarehouse = new DbWarehouse(warehouse);
+    persist(dbWarehouse);
+    warehouse.id = dbWarehouse.id;
   }
 
   @Override
@@ -43,5 +45,11 @@ public class WarehouseRepository implements WarehouseStore, PanacheRepository<Db
 
   public DbWarehouse findDbWarehouseByBusinessUnitCode(String buCode) {
     return find("businessUnitCode", buCode).firstResult();
+  }
+
+  @Override
+  public Warehouse findWarehouseById(Long id) {
+    DbWarehouse dbWarehouse = find("id", id).firstResult();
+    return dbWarehouse != null ? dbWarehouse.toWarehouse() : null;
   }
 }

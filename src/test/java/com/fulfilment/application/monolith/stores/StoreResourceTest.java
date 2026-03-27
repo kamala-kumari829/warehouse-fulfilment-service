@@ -220,4 +220,51 @@ public class StoreResourceTest {
                 .then()
                 .statusCode(404);
     }
+
+    @Test
+    public void testCreateStoreWithNegativeStock() {
+        given()
+                .contentType(ContentType.JSON)
+                .body("{\"name\": \"Negative Stock Store\", \"quantityProductsInStock\": -5}")
+                .when()
+                .post("/store")
+                .then()
+                .statusCode(422);
+    }
+
+    @Test
+    public void testUpdateStoreWithNegativeStock() {
+        Integer storeId = given()
+                .contentType(ContentType.JSON)
+                .body("{\"name\": \"Valid Store\", \"quantityProductsInStock\": 10}")
+                .when().post("/store")
+                .then().statusCode(201)
+                .extract().path("id");
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("{\"name\": \"Valid Store\", \"quantityProductsInStock\": -1}")
+                .when()
+                .put("/store/" + storeId)
+                .then()
+                .statusCode(422);
+    }
+
+    @Test
+    public void testPatchStoreWithNegativeStock() {
+        Integer storeId = given()
+                .contentType(ContentType.JSON)
+                .body("{\"name\": \"Patch Negative Store\", \"quantityProductsInStock\": 10}")
+                .when().post("/store")
+                .then().statusCode(201)
+                .extract().path("id");
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("{\"quantityProductsInStock\": -3}")
+                .when()
+                .patch("/store/" + storeId)
+                .then()
+                .statusCode(422);
+    }
 }

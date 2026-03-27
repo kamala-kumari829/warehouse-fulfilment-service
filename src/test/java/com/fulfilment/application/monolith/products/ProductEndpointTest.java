@@ -189,4 +189,62 @@ public class ProductEndpointTest {
         .then()
         .statusCode(404);
   }
+
+  @Test
+  public void testCreateProductWithNegativePrice() {
+    given()
+        .contentType(ContentType.JSON)
+        .body("{\"name\": \"Bad Price\", \"price\": -10.0, \"stock\": 5}")
+        .when()
+        .post("product")
+        .then()
+        .statusCode(422);
+  }
+
+  @Test
+  public void testCreateProductWithNegativeStock() {
+    given()
+        .contentType(ContentType.JSON)
+        .body("{\"name\": \"Bad Stock\", \"price\": 10.0, \"stock\": -3}")
+        .when()
+        .post("product")
+        .then()
+        .statusCode(422);
+  }
+
+  @Test
+  public void testUpdateProductWithNegativePrice() {
+    Integer productId = given()
+        .contentType(ContentType.JSON)
+        .body("{\"name\": \"LACK\", \"price\": 20.0, \"stock\": 5}")
+        .when().post("product")
+        .then().statusCode(201)
+        .extract().path("id");
+
+    given()
+        .contentType(ContentType.JSON)
+        .body("{\"name\": \"LACK\", \"price\": -5.0, \"stock\": 5}")
+        .when()
+        .put("product/" + productId)
+        .then()
+        .statusCode(422);
+  }
+
+  @Test
+  public void testUpdateProductWithNegativeStock() {
+    Integer productId = given()
+        .contentType(ContentType.JSON)
+        .body("{\"name\": \"POÄNG\", \"price\": 99.0, \"stock\": 10}")
+        .when().post("product")
+        .then().statusCode(201)
+        .extract().path("id");
+
+    given()
+        .contentType(ContentType.JSON)
+        .body("{\"name\": \"POÄNG\", \"price\": 99.0, \"stock\": -1}")
+        .when()
+        .put("product/" + productId)
+        .then()
+        .statusCode(422);
+  }
 }
